@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DEFUU | Connecting People</title>
+    <meta name="description" content="DEFUU - Jobs, Hookups, Second-hand, Property" />
+    <style>
+        /* -------------------------
+           Variables & Base
+           ------------------------- */
+        :root{
+            --primary:#001f4d;
+            --accent:#ffd14d;
+            --bg:#ffffff;
+            --card:#ffffff;
+            --muted:#6b7280;
+            --text:#111827;
+            --glass: rgba(255,255,255,0.6);
+            --radius:12px;
+            --fade: 300ms;
+        }
+        body.dark{
+            --primary:#0d1b2a;
+            --accent:#ffd14d;
+            --bg:#0b0f14;
+            --card:#0f1720;
+            --muted:#cbd5e1;
+            --glass: rgba(10,12,18,0.4);
+        }
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background:var(--bg);
+            color:var(--text);
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+            line-height:1.4;
+            transition:background 400ms, color 400ms;
+        }
+        a{color:inherit}
+        img{max-width:100%;display:block}
+
+        /* -------------------------
+           Header / Nav
+           ------------------------- */
+        header{position:sticky;top:0;z-index:110;background:linear-gradient(180deg, var(--primary), rgba(0,0,0,0.06));color:#fff;backdrop-filter: blur(6px);}
+        .navbar{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;gap:12px;}
+        .logo{font-weight:800;font-size:1.25rem;letter-spacing:1px}
+        .nav-actions{display:flex;align-items:center;gap:12px}
+        .nav-links{display:flex;gap:14px;list-style:none;margin:0;padding:0;align-items:center}
+        .nav-links a{color:#fff;text-decoration:none;padding:8px 10px;border-radius:8px;font-weight:600;opacity:.95}
+        .nav-links a:hover{background:rgba(255,255,255,0.06);color:var(--accent)}
+        .hamburger{display:none;width:38px;height:36px;border-radius:8px;background:transparent;border:none;color:#fff;cursor:pointer}
+        .toggle-theme{background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;padding:6px}
+
+        @media(max-width:900px){
+            .nav-links{position:fixed;right:14px;top:62px;background:var(--primary);flex-direction:column;padding:10px;border-radius:8px;max-height:0;overflow:hidden;transition:max-height 300ms ease;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+            .nav-links.open{max-height:420px}
+            .hamburger{display:block}
+        }
+
+        /* -------------------------
+           Hero with canvas particles and typing
+           ------------------------- */
+        .hero{
+            position:relative;
+            overflow:hidden;
+            padding:80px 18px 64px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            text-align:center;
+            background:linear-gradient(180deg,var(--light, #f7f9ff), rgba(255,255,255,0));
+        }
+        #heroCanvas{position:absolute;inset:0;z-index:0;pointer-events:none}
+        .hero-inner{position:relative;z-index:1;max-width:980px}
+        .hero h1{margin:0;font-size:2.6rem;color:var(--primary);letter-spacing:.6px}
+        .hero .subtitle{margin-top:12px;font-size:1.05rem;color:var(--muted)}
+        .hero .cta{margin-top:22px;display:inline-block;background:var(--primary);color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700;}
+        .typing{font-weight:700;color:var(--muted);margin-top:10px;min-height:26px}
+
+        /* -------------------------
+           Sections
+           ------------------------- */
+        .container{max-width:1180px;margin:0 auto;padding:40px 18px}
+        .section{padding:30px 0}
+        .section-header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+        .section-header h2{margin:0}
+        .search-box{padding:8px 10px;border-radius:8px;border:1px solid #e6e7ee;min-width:220px}
+        .controls{display:flex;gap:10px;align-items:center}
+
+        /* cards grid */
+        .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+        .card{
+            background:var(--card);
+            border-radius:12px;
+            overflow:hidden;
+            border:1px solid rgba(0,0,0,0.06);
+            box-shadow:0 6px 18px rgba(11,15,30,0.04);
+            transition:transform 280ms ease, box-shadow 280ms ease;
+            display:flex;flex-direction:column;cursor:grab;
+        }
+        .card:active{cursor:grabbing}
+        .card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(11,15,30,0.08)}
+        .card img{width:100%;height:140px;object-fit:cover;transition:transform 500ms}
+        .card:hover img{transform:scale(1.08)}
+        .card p{padding:12px;font-weight:700;color:var(--primary);margin:0;text-align:center}
+
+        /* drag placeholder */
+        .placeholder{border:2px dashed rgba(0,0,0,0.12);min-height:140px;border-radius:12px}
+
+        /* -------------------------
+           Hookups Section - Enhanced Styling
+           ------------------------- */
+        .hookups-container {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .hookups-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .form-control {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #e1e5e9;
+            background: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,31,77,0.1);
+        }
+        
+        .phone-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .phone-input select {
+            flex: 0 0 100px;
+        }
+        
+        .phone-input input {
+            flex: 1;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, #003366 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,31,77,0.2);
+        }
+        
+        .hookup-preview {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-top: 10px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            border: 1px dashed #e1e5e9;
+        }
+        
+        .hookup-preview img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        /* WhatsApp Button */
+        .whatsapp-btn {
+            display: block;
+            width: fit-content;
+            margin: 0.1px auto;
+            background: #25D366;
+            color: white;
+            text-decoration: none;
+            padding: 14px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 16px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .whatsapp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        /* -------------------------
+           Footer with Counters
+           ------------------------- */
+        .counters-footer {
+            background: #001f4d;
+            color: #e7e7e7;
+            padding: 5px 5px;
+            text-align: center;
+            margin-top: 200px;
+        }
+        
+        .counters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .counter-item {
+            padding: 20px;
+        }
+        
+        .counter-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .counter-number {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .counter-label {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        /* -------------------------
+           FAQ Page Styles
+           ------------------------- */
+        .faq-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .faq-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .back-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        
+        .faq-item {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.06);
+            transition: transform 0.3s ease;
+        }
+        
+        .faq-item:hover {
+            transform: translateY(-3px);
+        }
+        
+        .faq-question {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .faq-answer {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+        
+        .answer-indicator {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+        
+        .yes-indicator {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .no-indicator {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* -------------------------
+           Chatbot
+           ------------------------- */
+        .chatbot-toggle{
+            position:fixed;right:20px;bottom:90px;width:64px;height:64px;border-radius:999px;background:var(--primary);color:#fff;border:none;font-size:24px;z-index:200;box-shadow:0 8px 30px rgba(0,0,0,.15);cursor:pointer;
+        }
+        .chatbot-window{
+            position:fixed;right:20px;bottom:170px;width:320px;height:420px;background:var(--card);border-radius:12px;border:1px solid rgba(0,0,0,0.06);display:none;flex-direction:column;z-index:200;overflow:hidden;
+            box-shadow:0 18px 50px rgba(2,6,23,0.2);
+        }
+        .chat-header{background:var(--primary);color:#fff;padding:10px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+        .chat-messages{flex:1;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+        .chat-input-area{display:flex;border-top:1px solid rgba(0,0,0,0.06)}
+        .chat-input{flex:1;border:none;padding:10px;background:transparent}
+        .send-btn{background:var(--primary);color:#fff;padding:8px 12px;border:none;cursor:pointer}
+
+        .chat-bubble{max-width:78%;padding:8px 10px;border-radius:10px}
+        .user-msg{align-self:flex-end;background:#25D366;color:#fff}
+        .bot-msg{align-self:flex-start;background:#f1f3f5;color:#111}
+
+        /* -------------------------
+           Modals
+           ------------------------- */
+        .modal{
+            display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:300;align-items:center;justify-content:center;
+        }
+        .modal.show{display:flex}
+        .modal .modal-content{
+            background:var(--card);padding:18px;border-radius:12px;max-width:420px;width:92%;text-align:center;box-shadow:0 20px 60px rgba(2,6,23,0.35);transform:translateY(12px);opacity:0;transition:transform 260ms, opacity 260ms;
+        }
+        .modal.show .modal-content{transform:translateY(0);opacity:1}
+        .modal-content p{margin:0;color:var(--muted);font-weight:600}
+        .modal-content .close-btn{margin-top:12px;background:var(--primary);color:#fff;border:none;padding:10px 18px;border-radius:10px;cursor:pointer}
+
+        /* -------------------------
+           Back to top & misc
+           ------------------------- */
+        #toTop{position:fixed;left:20px;bottom:20px;background:var(--primary);color:#fff;border:none;padding:12px;border-radius:999px;display:none;cursor:pointer;z-index:220}
+        #toTop.show{display:block}
+
+        /* Small screens */
+        @media(max-width:600px){
+            .hero h1{font-size:1.9rem}
+            .card img{height:120px}
+            .hookups-container {padding: 20px;}
+            .counters-grid {grid-template-columns: 1fr;}
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div class="navbar" role="navigation" aria-label="Main navigation">
+        <div class="logo">DEFUU</div>
+        <div class="nav-actions">
+            <ul class="nav-links" id="navLinks" aria-hidden="false">
+                <li><a href="#jobs">Jobs</a></li>
+                <li><a href="#hookups">Hookups</a></li>
+                <li><a href="#secondhand">Items</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="#" id="careersBtn">Careers</a></li>
+                <li><a href="#" id="aboutBtn">About</a></li>
+                <li><a href="#" id="faqBtn">FAQ</a></li>
+            </ul>
+
+            <button class="toggle-theme" id="themeToggle" title="Toggle dark/light">🌙</button>
+            <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+                <svg width="22" height="14" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="22" height="2" y="0" rx="1" fill="white"/><rect width="22" height="2" y="6" rx="1" fill="white"/><rect width="22" height="2" y="12" rx="1" fill="white"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-inner">
+        <h1>Welcome to DEFUU</h1> 
+        <div class="typing" id="typingText" aria-live="polite"></div>
+        <p class="subtitle">Jobs • Hookups • Second-Hand Deals • Property/Shamba Deals</p>
+        <a class="cta" href="#jobs">Get Started</a>
+    </div>
+</section>
+
+<!-- CONTENT -->
+<div class="container">
+
+    <!-- JOBS -->
+    <section id="jobs" class="section" data-anim="left">
+        <div class="section-header">
+            <h2>Jobs Connection</h2>
+            <div class="controls">
+                <input id="jobSearch" class="search-box" placeholder="Filter by jobs..." aria-label="Search jobs" />
+                <select id="jobSort" class="search-box" aria-label="Sort jobs">
+                    <option value="default">Sort</option>
+                    <option value="az">A → Z</option>
+                    <option value="za">Z → A</option>
+                </select>
+            </div>
+        </div>
+        <p>Find jobs with DEFUU's reliable connection platform.</p>
+        <div class="cards" id="jobCards" aria-live="polite">
+            <div class="card" draggable="true" data-title="Househelps"><img loading="lazy" src="https://cdn.pixabay.com/photo/2017/09/29/15/38/cleanliness-2799459_1280.jpg" alt="Househelps"><p>Househelps</p></div>
+            <div class="card" draggable="true" data-title="Mama Fua"><img loading="lazy" src="https://cdn.pixabay.com/photo/2021/06/04/17/10/broom-6310388_1280.jpg" alt="Mama Fua"><p>Mama Fua</p></div>
+            <div class="card" draggable="true" data-title="Waitress"><img loading="lazy" src="https://cdn.pixabay.com/photo/2017/04/05/13/13/coffee-2204966_1280.jpg" alt="Waitress"><p>Waitress</p></div>
+            <div class="card" draggable="true" data-title="Security Guards"><img loading="lazy" src="https://cdn.pixabay.com/photo/2015/07/31/15/01/security-869216_1280.jpg" alt="Security Guards"><p>Security Guards</p></div>
+            <div class="card" draggable="true" data-title="Bar Attendants"><img loading="lazy" src="https://cdn.pixabay.com/photo/2018/12/28/01/34/rum-3898745_1280.jpg" alt="Bar Attendants"><p>Bar Attendants</p></div>
+        </div>
+    </section>
+
+    <!-- HOOKUPS -->
+<section id="hookups" class="section alt" data-anim="right">
+    <h2>Hookups</h2>
+    <p>Get connected with your soulmate from anywhere in the globe.</p>
+    
+    <div class="hookups-container">
+        <form id="hookupForm" class="hookups-form">
+            <div class="form-group">
+                <label for="userPic">Upload Your Picture:</label>
+                <input type="file" id="userPic" class="form-control" accept="image/*" required aria-describedby="picHelp"/>
+                <div class="error-message" id="ageError">You must be 18 or older to upload a picture.</div>
+                <div class="hookup-preview" id="hookupPreview" aria-hidden="true"></div>
+            </div>
+            
+            <div class="form-group">
+                <label for="userAge">Your Age:</label>
+                <input type="number" id="userAge" class="form-control" placeholder="Enter your age" min="1" required />
+                <div class="error-message" id="agePositiveError">Age must be a positive number.</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="userPhone">Phone Number:</label>
+                <div class="phone-input">
+                    <select id="countryCode" class="form-control">
+                        <option value="+254">+254</option>
+                        <option value="+1">+1</option>
+                        <option value="+44">+44</option>
+                    </select>
+                    <input type="tel" id="userPhone" class="form-control" placeholder="Phone number" maxlength="15" required />
+                </div>
+                <div class="error-message" id="phoneError">Phone number cannot exceed 15 digits.</div>
+            </div>
+            
+            <button type="submit" class="submit-btn">Submit & Wait for Match</button>
+        </form>
+    </div>
+</section>
+
+<!-- Age Restriction Popup -->
+<div id="ageModal" class="modal">
+    <div class="modal-content">
+        <h3>Age Restriction</h3>
+        <p>You must be 18 years or older to upload a picture.</p>
+        <button id="closeModal">Close</button>
+    </div>
+</div>
+
+<style>
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .modal-content {
+        background-color: white;
+        padding: 30px;
+        border-radius: 10px;
+        max-width: 400px;
+        width: 90%;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .modal h3 {
+        margin-bottom: 15px;
+        color: #e74c3c;
+    }
+    
+    .modal p {
+        margin-bottom: 20px;
+        color: #7f8c8d;
+    }
+    
+    .modal button {
+        background-color: #3498db;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('hookupForm');
+        const ageInput = document.getElementById('userAge');
+        const picInput = document.getElementById('userPic');
+        const phoneInput = document.getElementById('userPhone');
+        const preview = document.getElementById('hookupPreview');
+        const ageModal = document.getElementById('ageModal');
+        const closeModal = document.getElementById('closeModal');
+        const ageError = document.getElementById('agePositiveError');
+        const phoneError = document.getElementById('phoneError');
+        const agePicError = document.getElementById('ageError');
+        
+        // Validate age is positive
+        ageInput.addEventListener('input', function() {
+            if (parseInt(this.value) < 1) {
+                ageError.style.display = 'block';
+            } else {
+                ageError.style.display = 'none';
+            }
+        });
+        
+        // Validate phone number length
+        phoneInput.addEventListener('input', function() {
+            if (this.value.length > 15) {
+                phoneError.style.display = 'block';
+                this.value = this.value.slice(0, 15);
+            } else {
+                phoneError.style.display = 'none';
+            }
+        });
+        
+        // Preview uploaded image
+        picInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Close modal and redirect to home page
+        closeModal.addEventListener('click', function() {
+            ageModal.style.display = 'none';
+            // Redirect to home page
+            window.location.href = "/"; // Change this to your actual home page URL
+        });
+        
+        // Form submission
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Reset error messages
+            ageError.style.display = 'none';
+            phoneError.style.display = 'none';
+            agePicError.style.display = 'none';
+            
+            // Validate age is positive
+            const age = parseInt(ageInput.value);
+            if (age < 1) {
+                ageError.style.display = 'block';
+                return;
+            }
+            
+            // Validate phone number length
+            if (phoneInput.value.length > 15) {
+                phoneError.style.display = 'block';
+                return;
+            }
+            
+            // Check if user is 18+ for picture upload
+            if (picInput.files.length > 0 && age < 18) {
+                agePicError.style.display = 'block';
+                ageModal.style.display = 'flex';
+                return;
+            }
+            
+            // If all validations pass, send to WhatsApp
+            sendToWhatsapp();
+        });
+        
+        // Function to send data to WhatsApp
+        function sendToWhatsapp() {
+            const countryCode = document.getElementById('countryCode').value;
+            const phoneNumber = document.getElementById('userPhone').value;
+            const age = document.getElementById('userAge').value;
+            const picture = document.getElementById('userPic').files[0];
+            
+            // Format the message
+            let message = `New Hookup Request:\nAge: ${age}\nPhone: ${countryCode}${phoneNumber}`;
+            
+            // Encode the message for URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // Create WhatsApp URL (replace with your actual number)
+            const whatsappNumber = "+254745558491"; // Replace with your WhatsApp number
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in a new tab
+            window.open(whatsappUrl, '_blank');
+            
+            // Reset form
+            form.reset();
+            preview.style.display = 'none';
+        }
+    });
+</script>
+    <!-- SECOND HAND -->
+    <section id="secondhand" class="section" data-anim="up">
+        <div class="section-header">
+            <h2>Second-Hand Items</h2>
+            <div class="controls">
+                <input id="goodsSearch" class="search-box" placeholder="Filter by items..." aria-label="Search items" />
+                <select id="goodsSort" class="search-box" aria-label="Sort items">
+                    <option value="default">Sort</option>
+                    <option value="az">A → Z</option>
+                    <option value="za">Z → A</option>
+                </select>
+            </div>
+        </div>
+        <p>Buy and sell affordable second-hand goods with ease.</p>
+        <div class="cards" id="goodsCards">
+            <div class="card" draggable="true" data-title="TVs"><img loading="lazy" src="https://images-na.ssl-images-amazon.com/images/I/81pieXC63IL.jpg" alt="TVs"><p>TVs</p></div>
+            <div class="card" draggable="true" data-title="Woofers"><img loading="lazy" src="https://cdn.pixabay.com/photo/2019/11/13/10/17/monkey-banana-4623184_1280.jpg" alt="Woofers"><p>Woofers</p></div>
+            <div class="card" draggable="true" data-title="Fridges"><img loading="lazy" src="https://kulan.co.ke/wp-content/uploads/2024/11/Vision-Plus-91L-Single-Door-Fridge.jpg" alt="Fridges"><p>Fridges</p></div>
+            <div class="card" draggable="true" data-title="Microwaves"><img loading="lazy" src="https://cdn.pixabay.com/photo/2020/05/08/09/23/appliance-5144884_1280.jpg" alt="Microwaves"><p>Microwaves</p></div>
+            <div class="card" draggable="true" data-title="Beds"><img loading="lazy" src="https://mlzk4igdxhvb.i.optimole.com/w:1000/h:1000/q:mauto/f:best/https://pascalbeds.co.uk/oaxethyh/2021/12/The-Royal-Wing-Luxury-Bed.png" alt="Beds"><p>Beds</p></div>
+            <div class="card" draggable="true" data-title="Computers"><img loading="lazy" src="https://le.co.ke/wp-content/uploads/2022/04/Dell-OptiPlex-3060-Desktop-Computer-Core-i3-4GB-RAM-1TB-HDD-scaled-1.jpg" alt="Computers"><p>Computers</p></div>
+            <div class="card" draggable="true" data-title="Laptops"><img loading="lazy" src="https://cdn.pixabay.com/photo/2020/10/21/18/07/laptop-5673901_1280.jpg" alt="Laptops"><p>Laptops</p></div>
+            <div class="card" draggable="true" data-title="Phones"><img loading="lazy" src="https://cdn.pixabay.com/photo/2015/01/20/12/51/mobile-605422_1280.jpg" alt="Phones"><p>Phones</p></div>
+            <div class="card" draggable="true" data-title="Laptops"><img loading="lazy" src="https://cdn.pixabay.com/photo/2020/10/21/18/07/laptop-5673901_1280.jpg" alt="Laptops"><p>Laptops</p></div>
+            <div class="card" draggable="true" data-title="Phones"><img loading="lazy" src="https://cdn.pixabay.com/photo/2015/01/20/12/51/mobile-605422_1280.jpg" alt="Phones"><p>Phones</p></div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="section alt">
+        <h2>To Get in Touch</h2>
+        <a href="https://wa.me/254745558491" target="_blank" class="whatsapp-btn"> Chat with us on WhatsApp</a>
+    </section>
+
+</div>
+
+<!-- Footer with Counters -->
+<footer class="counters-footer">
+    <div class="counters-grid">
+        <div class="counter-item">
+            <div class="counter-icon">👨‍👩‍👧</div>
+            <div class="counter-number" id="familiesCounter">0</div>
+            <div class="counter-label">Families Created</div>
+        </div>
+        <div class="counter-item">
+            <div class="counter-icon">💼</div>
+            <div class="counter-number" id="jobsCounter">0</div>
+            <div class="counter-label">Jobs Connected</div>
+        </div>
+        
+        <div class="counter-item">
+            <div class="counter-icon">🏡</div>
+            <div class="counter-number" id="landsCounter">0</div>
+            <div class="counter-label">Lands Sold</div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Target values for each counter
+        const targetValues = {
+            familiesCounter: 100,
+            jobsCounter: 1000,
+            landsCounter: 50
+        };
+        
+        // Animation duration in milliseconds
+        const animationDuration = 2000;
+        
+        // Function to check if element is in viewport
+        function isInViewport(element) {
+            const rect = element.getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+        
+        // Function to animate counter
+        function animateCounter(element, targetValue) {
+            let currentValue = 0;
+            const increment = targetValue / (animationDuration / 16);
+            const counterElement = document.getElementById(element);
+            
+            function updateCounter() {
+                currentValue += increment;
+                if (currentValue < targetValue) {
+                    counterElement.textContent = Math.floor(currentValue);
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counterElement.textContent = targetValue + '+';
+                }
+            }
+            
+            updateCounter();
+        }
+        
+        // Function to handle scroll event
+        function handleScroll() {
+            Object.keys(targetValues).forEach(counterId => {
+                const counterElement = document.getElementById(counterId);
+                if (counterElement && isInViewport(counterElement) && 
+                    !counterElement.classList.contains('animated')) {
+                    counterElement.classList.add('animated');
+                    animateCounter(counterId, targetValues[counterId]);
+                }
+            });
+        }
+        
+        // Initial check on page load
+        handleScroll();
+        
+        // Add scroll event listener
+        window.addEventListener('scroll', handleScroll);
+    });
+</script>
+<!-- FAQ Page -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEFUU - FAQ Integration</title>
+    <style>
+        /* Your existing hamburger menu styles */
+        .hamburger-menu {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .hamburger-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 10px;
+        }
+        
+        .menu-items {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            z-index: 1000;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .menu-items a {
+            color: #333;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .menu-items a:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .hamburger-menu:hover .menu-items {
+            display: block;
+        }
+        
+        /* FAQ Page Styles */
+        .faq-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            z-index: 10000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            color: #3498db;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            padding: 10px 0;
+        }
+        
+        .faq-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .faq-header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .faq-header p {
+            color: #7f8c8d;
+        }
+        
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .faq-item {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .faq-question {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+        
+        .faq-answer {
+            padding: 20px;
+            color: #5a6c7d;
+            line-height: 1.6;
+        }
+        
+        .answer-indicator {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .yes-indicator {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .no-indicator {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        /* Quiz Dialog Styles */
+        .quiz-dialog {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            z-index: 10001;
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            background-color: #3498db;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .quiz-header h2 {
+            margin: 0;
+        }
+        
+        .quiz-body {
+            padding: 20px;
+        }
+        
+        .quiz-question {
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quiz-option:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .quiz-option.selected {
+            border-color: #3498db;
+            background-color: #e3f2fd;
+        }
+        
+        .option-checkbox {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .option-checkbox.checked {
+            background-color: #3498db;
+            border-color: #3498db;
+            color: white;
+        }
+        
+        .quiz-close {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        
+        .quiz-close:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hamburger Menu -->
+    <div class="hamburger-menu">
+        <button class="hamburger-btn">☰</button>
+        <div class="menu-items">
+            <a href="#" id="faqBtn">FAQ</a>
+            <a href="#">Home</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+        </div>
+    </div>
+
+    <!-- FAQ Page -->
+    <div id="faqPage" class="faq-page">
+        <div class="faq-container">
+            <button class="back-btn" id="backToHome">← Back to Home</button>
+            
+            <div class="faq-header">
+                <h1>Frequently Asked Questions</h1>
+                <p>Find answers to common questions about DEFUU</p>
+            </div>
+            
+            <div class="faq-list">
+                <div class="faq-item">
+                    <div class="faq-question">Do you pay any fee for job connections?</div>
+                    <div class="faq-answer">
+                        <span class="answer-indicator yes-indicator">✅ YES</span>
+                        We charge a small fee to ensure quality service and verified job listings. This helps us maintain the platform and provide better opportunities for both job seekers and employers.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Are my pictures exposed to the public?</div>
+                    <div class="faq-answer">
+                        <span class="answer-indicator no-indicator">❌ NO</span>
+                        Your privacy is our priority. Profile pictures are only shared with verified matches and are never publicly displayed without your explicit consent.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">How long does it take to get a match?</div>
+                    <div class="faq-answer">
+                        Matching times vary depending on your preferences and current user base. Most users receive their first match within 24-48 hours after completing their profile.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">Is DEFUU available internationally?</div>
+                    <div class="faq-answer">
+                        Yes! DEFUU connects people globally. Our platform supports multiple country codes and currencies to facilitate international connections.
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <div class="faq-question">How do I verify my account?</div>
+                    <div class="faq-answer">
+                        Account verification is simple. After signing up, you'll receive a verification code via SMS or email. Enter this code to complete the verification process.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Dialog Box -->
+    <div id="quizDialog" class="quiz-dialog">
+        <div class="quiz-header">
+            <h2>DEFUU Quick Quiz</h2>
+        </div>
+        <div class="quiz-body">
+            <div class="quiz-question">Do you pay some amount before being connected to a job?</div>
+            <div class="quiz-options">
+                <div class="quiz-option" data-value="yes">
+                    <div class="option-checkbox">✓</div>
+                    <span>Yes</span>
+                </div>
+                <div class="quiz-option" data-value="no">
+                    <div class="option-checkbox">✗</div>
+                    <span>No</span>
+                </div>
+            </div>
+            
+            <div class="quiz-question">Are my pics exposed?</div>
+            <div class="quiz-options">
+                <div class="quiz-option" data-value="yes">
+                    <div class="option-checkbox">✓</div>
+                    <span>Yes</span>
+                </div>
+                <div class="quiz-option" data-value="no">
+                    <div class="option-checkbox">✗</div>
+                    <span>No</span>
+                </div>
+            </div>
+            
+            <button class="quiz-close" id="closeQuiz">Close</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hamburger Menu Elements
+            const faqBtn = document.getElementById('faqBtn');
+            
+            // FAQ Page Elements
+            const faqPage = document.getElementById('faqPage');
+            const backToHome = document.getElementById('backToHome');
+            
+            // Quiz Dialog Elements
+            const quizDialog = document.getElementById('quizDialog');
+            const closeQuiz = document.getElementById('closeQuiz');
+            const quizOptions = document.querySelectorAll('.quiz-option');
+            
+            // Function to open FAQ page and quiz dialog
+            function openFAQ() {
+                // Close hamburger menu
+                const menuItems = document.querySelector('.menu-items');
+                menuItems.style.display = 'none';
+                
+                // Open FAQ page
+                faqPage.style.display = 'block';
+                
+                // Open quiz dialog after a short delay
+                setTimeout(() => {
+                    quizDialog.style.display = 'block';
+                }, 300);
+            }
+            
+            // Function to close FAQ page
+            function closeFAQ() {
+                faqPage.style.display = 'none';
+                quizDialog.style.display = 'none';
+            }
+            
+            // FAQ button click event
+            faqBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                openFAQ();
+            });
+            
+            // Back to home button
+            backToHome.addEventListener('click', closeFAQ);
+            
+            // Close quiz button
+            closeQuiz.addEventListener('click', () => {
+                quizDialog.style.display = 'none';
+            });
+            
+            // Quiz option selection
+            quizOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // Remove selected class from all options in the same question
+                    const parentOptions = this.parentElement.querySelectorAll('.quiz-option');
+                    parentOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    this.classList.add('selected');
+                    
+                    // Toggle checkbox state
+                    const checkbox = this.querySelector('.option-checkbox');
+                    checkbox.classList.toggle('checked');
+                });
+            });
+            
+            // Close FAQ when clicking outside of quiz dialog
+            document.addEventListener('click', function(e) {
+                if (quizDialog.style.display === 'block' && !quizDialog.contains(e.target)) {
+                    // Only close if clicking outside both FAQ page and quiz dialog
+                    if (!faqPage.contains(e.target)) {
+                        closeFAQ();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+<!-- BACK TO TOP -->
+<button id="toTop" aria-label="Back to top">⬆</button>
+
+<!-- -------------------------
+     SCRIPT (All functionality)
+     ------------------------- -->
+<script>
+    /* -------------------------
+       Utilities
+       ------------------------- */
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const save = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+    const load = k => { try { return JSON.parse(localStorage.getItem(k)) } catch(e){return null} };
+
+    /* -------------------------
+       Theme (dark/light persisted)
+       ------------------------- */
+    const themeToggle = document.getElementById('themeToggle');
+    const storedTheme = localStorage.getItem('defuu-theme');
+    if(storedTheme === 'dark') document.body.classList.add('dark');
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('defuu-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    /* -------------------------
+       Hamburger
+       ------------------------- */
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.getElementById('navLinks');
+    hamburger.addEventListener('click', ()=>{
+        const open = navLinks.classList.toggle('open');
+        hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    /* -------------------------
+       Canvas particles for hero
+       ------------------------- */
+    (function particles(){
+        const canvas = document.getElementById('heroCanvas');
+        const ctx = canvas.getContext('2d');
+        let w = canvas.width = innerWidth;
+        let h = canvas.height = Math.max(360, innerHeight * 0.46);
+        const count = Math.max(18, Math.floor(w/80));
+        const particles = [];
+        function rand(min,max){return Math.random()*(max-min)+min}
+        function onResize(){ w = canvas.width = innerWidth; h = canvas.height = Math.max(360, innerHeight * 0.46); }
+        addEventListener('resize', onResize);
+        for(let i=0;i<count;i++){
+            particles.push({
+                x: rand(0,w), y: rand(0,h),
+                r: rand(0.8,2.4),
+                vx: rand(-0.25,0.25), vy: rand(-0.1,0.1),
+                hue: 220 + rand(-30,30), alpha: rand(0.14,0.6)
+            });
+        }
+        function loop(){
+            ctx.clearRect(0,0,w,h);
+            // subtle gradient
+            const g = ctx.createLinearGradient(0,0,w,h);
+            g.addColorStop(0, 'rgba(255,255,255,0

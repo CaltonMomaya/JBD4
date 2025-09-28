@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS hookups (
+    id SERIAL PRIMARY KEY,
+    age INT NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    photo_url TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
